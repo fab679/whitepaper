@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Paper
+GenericName=White paper editor
+Comment=Write white papers in Markdown, lay them out, and export PDF, EPUB and Word
+Exec=paper %f
+Icon=paper
+Terminal=false
+Categories=Office;Publishing;TextEditor;
+MimeType=text/markdown;text/x-markdown;
+Keywords=markdown;whitepaper;pdf;epub;writing;
+StartupWMClass=paper

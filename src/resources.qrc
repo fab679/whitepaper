@@ -1,0 +1,28 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="AccentButton.qml">AccentButton.qml</file>
+        <file alias="ColorField.qml">ColorField.qml</file>
+        <file alias="EditorPane.qml">EditorPane.qml</file>
+        <file alias="ExportDialog.qml">ExportDialog.qml</file>
+        <file alias="FontPicker.qml">FontPicker.qml</file>
+        <file alias="Inspector.qml">Inspector.qml</file>
+        <file alias="InspectorCombo.qml">InspectorCombo.qml</file>
+        <file alias="InspectorField.qml">InspectorField.qml</file>
+        <file alias="InspectorSlider.qml">InspectorSlider.qml</file>
+        <file alias="InspectorSwitch.qml">InspectorSwitch.qml</file>
+        <file alias="LayersTab.qml">LayersTab.qml</file>
+        <file alias="Main.qml">Main.qml</file>
+        <file alias="OutlinePanel.qml">OutlinePanel.qml</file>
+        <file alias="PageTab.qml">PageTab.qml</file>
+        <file alias="PlainButton.qml">PlainButton.qml</file>
+        <file alias="PreviewPane.qml">PreviewPane.qml</file>
+        <file alias="SectionLabel.qml">SectionLabel.qml</file>
+        <file alias="SegButton.qml">SegButton.qml</file>
+        <file alias="TextTab.qml">TextTab.qml</file>
+        <file alias="Toast.qml">Toast.qml</file>
+        <file alias="ToolBtn.qml">ToolBtn.qml</file>
+        <file alias="paper.svg">../share/paper.svg</file>
+        <file alias="i18n/en.json">i18n/en.json</file>
+        <file alias="i18n/da.json">i18n/da.json</file>
+    </qresource>
+</RCC>
