@@ -3,6 +3,9 @@
 Write white papers in Markdown, lay them out, and export them as PDF, EPUB, Word and more.
 A native Omarchy app (Qt 6 / QML), themed from your Omarchy theme.
 
+![Paper main window](share/screenshots/main.png)
+![Frames and layers](share/screenshots/layers.png)
+
 ## What it does
 
 - **Markdown that styles as you type.** `**bold**`, `*italic*`, `` `code` ``, `# headings`, lists, quotes and
