@@ -76,9 +76,9 @@ bin/test
 No window needed; all commands take `--json` and exit 0 or 1.
 
 ```bash
-paper check paper.md            # pages, words, headings with pages, missing images and fonts
-paper export paper.md out.pdf   # pdf, epub, docx, odt, html, md, txt by extension
-paper skill install             # installs an agent skill describing these commands
+whitepaper check paper.md            # pages, words, headings with pages, missing images and fonts
+whitepaper export paper.md out.pdf   # pdf, epub, docx, odt, html, md, txt by extension
+whitepaper skill install             # installs an agent skill describing these commands
 ```
 
 File dialogs adapt the portal file picker from [Omacut](https://github.com/omacom/omacut) (MIT).

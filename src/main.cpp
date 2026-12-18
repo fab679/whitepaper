@@ -1,4 +1,4 @@
-// paper — write white papers in Markdown, lay them out, and export them.
+// whitepaper — write white papers in Markdown, lay them out, and export them.
 
 #include <QGuiApplication>
 #include <QIcon>
@@ -28,17 +28,17 @@ int main(int argc, char *argv[]) {
         qputenv("QT_QPA_PLATFORM", "offscreen");
 
     QGuiApplication app(argc, argv);
-    app.setApplicationName("paper");
-    app.setOrganizationName("paper");
+    app.setApplicationName("whitepaper");
+    app.setOrganizationName("whitepaper");
     app.setApplicationVersion("0.1.0");
     if (command)
         return Cli::run(arguments);
 
-    // Matches the window to paper.desktop, so the compositor (Wayland app_id)
+    // Matches the window to whitepaper.desktop, so the compositor (Wayland app_id)
     // and the launcher pick up the installed icon. The compiled-in copy covers
     // a run from build/, and needs qt6-svg's icon engine.
-    app.setDesktopFileName("paper");
-    app.setWindowIcon(QIcon::fromTheme("paper", QIcon(":/paper.svg")));
+    app.setDesktopFileName("whitepaper");
+    app.setWindowIcon(QIcon::fromTheme("whitepaper", QIcon(":/whitepaper.svg")));
 
     QQuickStyle::setStyle("Material");
 
@@ -51,7 +51,7 @@ int main(int argc, char *argv[]) {
     Theme theme;
     TabManager tabs;
     tabs.restore();
-    // `paper notes.md` and `paper open notes.md` both open the file.
+    // `whitepaper notes.md` and `whitepaper open notes.md` both open the file.
     QString toOpen = arguments.value(1) == "open" ? arguments.value(2) : arguments.value(1);
     if (!toOpen.isEmpty() && !toOpen.startsWith('-')) {
         const QString error = tabs.openPath(toOpen);

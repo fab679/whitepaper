@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.21)
-project(paper LANGUAGES CXX)
+project(whitepaper LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -21,8 +21,8 @@ target_link_libraries(paper_core PUBLIC
   Qt6::Core Qt6::Gui Qt6::Network Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Concurrent)
 target_compile_options(paper_core PUBLIC -Wall -Wextra)
 
-add_executable(paper src/main.cpp src/resources.qrc)
-target_link_libraries(paper PRIVATE paper_core)
+add_executable(whitepaper src/main.cpp src/resources.qrc)
+target_link_libraries(whitepaper PRIVATE paper_core)
 
 # The tests load the real Main.qml, so they carry the resources too.
 enable_testing()
@@ -34,7 +34,7 @@ set_tests_properties(paper_tests PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscre
 # `cmake --install build --prefix ~/.local` puts the app in the launcher
 # before it is packaged; a package installs the same files under /usr.
 include(GNUInstallDirs)
-install(TARGETS paper RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(FILES share/paper.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-install(FILES share/paper.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
-install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/paper)
+install(TARGETS whitepaper RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES share/whitepaper.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES share/whitepaper.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+install(FILES LICENSE DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/whitepaper)

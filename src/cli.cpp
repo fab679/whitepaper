@@ -23,10 +23,10 @@ const char *kHelp =
     "Paper: write white papers in Markdown and export them.\n"
     "\n"
     "Usage:\n"
-    "  paper [open] [file.md]            open the window\n"
-    "  paper export <file.md> <out>      write pdf, epub, docx, odt, html, md or txt (from the extension)\n"
-    "  paper check <file.md>             page count, headings and what is missing\n"
-    "  paper skill install               install the agent skill for this app\n"
+    "  whitepaper [open] [file.md]            open the window\n"
+    "  whitepaper export <file.md> <out>      write pdf, epub, docx, odt, html, md or txt (from the extension)\n"
+    "  whitepaper check <file.md>             page count, headings and what is missing\n"
+    "  whitepaper skill install               install the agent skill for this app\n"
     "\n"
     "Options:\n"
     "  --format <id>   export format when the output name has no extension\n"
@@ -38,7 +38,7 @@ const char *kHelp =
 
 const char *kSkill =
     "---\n"
-    "name: paper\n"
+    "name: whitepaper\n"
     "description: Write and export white papers with Paper, a Markdown editor with page layout. Use when asked to write, lay out, or export a white paper, report, or ebook to PDF, EPUB or Word.\n"
     "---\n"
     "\n"
@@ -59,11 +59,11 @@ const char *kSkill =
     "\n"
     "Commands (no display needed, all take `--json`, exit 0 or 1):\n"
     "\n"
-    "- `paper check file.md` shows pages, words, headings with their pages, and missing images or fonts.\n"
-    "- `paper export file.md out.pdf` writes PDF, EPUB, DOCX, ODT, HTML, Markdown or plain text,\n"
+    "- `whitepaper check file.md` shows pages, words, headings with their pages, and missing images or fonts.\n"
+    "- `whitepaper export file.md out.pdf` writes PDF, EPUB, DOCX, ODT, HTML, Markdown or plain text,\n"
     "  chosen by the output extension.\n"
     "\n"
-    "Run `paper check` after every change and fix what it reports before exporting.\n";
+    "Run `whitepaper check` after every change and fix what it reports before exporting.\n";
 
 struct Options {
     QStringList positional;
@@ -87,7 +87,7 @@ Options parseOptions(const QStringList &args) {
 int fail(const Options &o, const QString &message) {
     if (o.json)
         fprintf(stdout, "%s\n", QJsonDocument(QJsonObject{{"ok", false}, {"error", message}}).toJson(QJsonDocument::Compact).constData());
-    fprintf(stderr, "paper: %s\n", qPrintable(message));
+    fprintf(stderr, "whitepaper: %s\n", qPrintable(message));
     return 1;
 }
 
@@ -103,7 +103,7 @@ bool read(const QString &path, PaperDocument::Parsed *out, QString *error) {
 
 int check(const Options &o) {
     if (o.positional.isEmpty())
-        return fail(o, QStringLiteral("usage: paper check <file.md>"));
+        return fail(o, QStringLiteral("usage: whitepaper check <file.md>"));
     PaperDocument::Parsed parsed;
     QString error;
     if (!read(o.positional.first(), &parsed, &error))
@@ -134,15 +134,15 @@ int check(const Options &o) {
             printf("%s%s  (page %d)\n", qPrintable(QString(2 * (h.level - 1), QLatin1Char(' '))), qPrintable(h.title), h.page);
     }
     for (const QVariant &m : missing.toVariantList())
-        fprintf(stderr, "paper: image not found: %s\n", qPrintable(m.toString()));
+        fprintf(stderr, "whitepaper: image not found: %s\n", qPrintable(m.toString()));
     for (const QVariant &f : fonts.toVariantList())
-        fprintf(stderr, "paper: font not installed: %s\n", qPrintable(f.toString()));
+        fprintf(stderr, "whitepaper: font not installed: %s\n", qPrintable(f.toString()));
     return clean ? 0 : 1;
 }
 
 int exportFile(const Options &o) {
     if (o.positional.size() < 2)
-        return fail(o, QStringLiteral("usage: paper export <file.md> <out>"));
+        return fail(o, QStringLiteral("usage: whitepaper export <file.md> <out>"));
     PaperDocument::Parsed parsed;
     QString error;
     if (!read(o.positional[0], &parsed, &error))
@@ -169,15 +169,15 @@ int exportFile(const Options &o) {
         printf("wrote %s\n", qPrintable(out));
     }
     for (const QString &w : result.warnings)
-        fprintf(stderr, "paper: image not found: %s\n", qPrintable(w));
+        fprintf(stderr, "whitepaper: image not found: %s\n", qPrintable(w));
     return 0;
 }
 
 int skill(const Options &o) {
     if (o.positional.isEmpty() || o.positional.first() != QLatin1String("install"))
-        return fail(o, QStringLiteral("usage: paper skill install"));
+        return fail(o, QStringLiteral("usage: whitepaper skill install"));
     // One skill for every agent, in the shared skills folder.
-    const QString dir = QDir::homePath() + QStringLiteral("/.agents/skills/paper");
+    const QString dir = QDir::homePath() + QStringLiteral("/.agents/skills/whitepaper");
     QDir().mkpath(dir);
     QFile file(dir + QStringLiteral("/SKILL.md"));
     if (!file.open(QIODevice::WriteOnly) || file.write(kSkill) < 0)
@@ -205,7 +205,7 @@ int run(const QStringList &arguments) {
         return 0;
     }
     if (command == QLatin1String("--version") || command == QLatin1String("-V")) {
-        printf("paper %s\n", qPrintable(QCoreApplication::applicationVersion()));
+        printf("whitepaper %s\n", qPrintable(QCoreApplication::applicationVersion()));
         return 0;
     }
     const Options options = parseOptions(arguments.mid(2));
