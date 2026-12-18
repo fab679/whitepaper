@@ -6,6 +6,7 @@
 #include <QLocalSocket>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QQmlExpression>
 #include <QQuickItem>
 #include <QQuickStyle>
 #include <QQuickWindow>
@@ -1181,6 +1182,178 @@ private slots:
         tabs.forceCloseTab(0);
         QCOMPARE(tabs.count(), 1);
         QTRY_COMPARE(editorText(), QString("# B\n"));
+        QCoreApplication::removeTranslator(&translator);
+    }
+
+    void clickingTabsThroughQmlKeepsEveryBody() {
+        QTemporaryDir dir;
+        QVERIFY(write(dir.path() + "/writing.md", "# Writing\n"));
+        QVERIFY(write(dir.path() + "/lorem.md", "# Lorem\n"));
+        QVERIFY(write(dir.path() + "/omarchy.md", "# Omarchy\n"));
+        Translator translator(dir.path() + "/language");
+        QCoreApplication::installTranslator(&translator);
+        Theme theme(dir.path());
+        TabManager tabs([] { return new FakePicker; });
+        registerPaperTypes();
+
+        QQmlApplicationEngine engine;
+        connect(&tabs, &TabManager::currentChanged, &engine, [&] {
+            engine.rootContext()->setContextProperty("backend", tabs.current());
+            tabs.current()->activate();
+        });
+        engine.rootContext()->setContextProperty("translator", &translator);
+        engine.rootContext()->setContextProperty("theme", &theme);
+        engine.rootContext()->setContextProperty("tabs", &tabs);
+        engine.rootContext()->setContextProperty("backend", tabs.current());
+        engine.load(QUrl("qrc:/Main.qml"));
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        QVERIFY(window);
+        window->resize(1360, 820);
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        auto *editor = item(window->contentItem(), "editor");
+        QVERIFY(editor);
+        // The tab delegate runs exactly this statement when clicked.
+        auto clickTab = [&](int index) {
+            QQmlExpression expr(engine.rootContext(), nullptr,
+                                QString("tabs.currentIndex = %1").arg(index));
+            expr.evaluate();
+            QVERIFY2(!expr.hasError(), qPrintable(expr.error().toString()));
+        };
+
+        // A saved first tab, then two files opened after it.
+        QVERIFY(tabs.openPath(dir.path() + "/writing.md").isEmpty());
+        QVERIFY(tabs.openPath(dir.path() + "/lorem.md").isEmpty());
+        clickTab(0);
+        QTRY_COMPARE(editor->property("text").toString(), QString("# Writing\n"));
+        QCOMPARE(tabs.tab(0)->text(), QString("# Writing\n"));
+        QVERIFY(tabs.openPath(dir.path() + "/omarchy.md").isEmpty());
+        clickTab(0);
+        QTRY_COMPARE(editor->property("text").toString(), QString("# Writing\n"));
+        QCOMPARE(tabs.tab(0)->text(), QString("# Writing\n"));
+        QCoreApplication::removeTranslator(&translator);
+    }
+
+    void undoAfterASwitchCannotRestoreAnotherTab() {
+        QTemporaryDir dir;
+        QVERIFY(write(dir.path() + "/a.md", "# A\n"));
+        QVERIFY(write(dir.path() + "/b.md", "# B\n"));
+        Translator translator(dir.path() + "/language");
+        QCoreApplication::installTranslator(&translator);
+        Theme theme(dir.path());
+        TabManager tabs([] { return new FakePicker; });
+        registerPaperTypes();
+
+        QQmlApplicationEngine engine;
+        connect(&tabs, &TabManager::currentChanged, &engine, [&] {
+            engine.rootContext()->setContextProperty("backend", tabs.current());
+            tabs.current()->activate();
+        });
+        engine.rootContext()->setContextProperty("translator", &translator);
+        engine.rootContext()->setContextProperty("theme", &theme);
+        engine.rootContext()->setContextProperty("tabs", &tabs);
+        engine.rootContext()->setContextProperty("backend", tabs.current());
+        engine.load(QUrl("qrc:/Main.qml"));
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        QVERIFY(window);
+        window->resize(1360, 820);
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        auto *editor = item(window->contentItem(), "editor");
+        QVERIFY(editor);
+
+        QVERIFY(tabs.openPath(dir.path() + "/a.md").isEmpty());
+        QVERIFY(tabs.openPath(dir.path() + "/b.md").isEmpty());
+        tabs.setCurrentIndex(1);
+        QTRY_COMPARE(editor->property("text").toString(), QString("# B\n"));
+        // Real typing, so the undo stack records it.
+        QMetaObject::invokeMethod(editor, "forceActiveFocus");
+        typeInto(window, "x");
+        QTRY_COMPARE(tabs.tab(1)->text(), QString("x# B\n"));
+        // Back to the first tab, then Ctrl+Z: tab 0 must keep its own body.
+        tabs.setCurrentIndex(0);
+        QTRY_COMPARE(editor->property("text").toString(), QString("# A\n"));
+        QMetaObject::invokeMethod(editor, "forceActiveFocus");
+        QTest::keyClick(window, Qt::Key_Z, Qt::ControlModifier);
+        QTest::qWait(100);
+        qInfo().noquote() << "after-undo editor:" << editor->property("text").toString().left(20)
+                          << "tab0:" << tabs.tab(0)->text().left(20);
+        QCOMPARE(tabs.tab(0)->text(), QString("# A\n"));
+        QCoreApplication::removeTranslator(&translator);
+    }
+
+    void tabSwitchShowsTheRightTextImmediately() {
+        QTemporaryDir dir;
+        QVERIFY(write(dir.path() + "/a.md", "# A\n"));
+        QVERIFY(write(dir.path() + "/b.md", "# B\n"));
+        Translator translator(dir.path() + "/language");
+        QCoreApplication::installTranslator(&translator);
+        Theme theme(dir.path());
+        TabManager tabs([] { return new FakePicker; });
+        registerPaperTypes();
+
+        QQmlApplicationEngine engine;
+        connect(&tabs, &TabManager::currentChanged, &engine, [&] {
+            engine.rootContext()->setContextProperty("backend", tabs.current());
+            tabs.current()->activate();
+        });
+        engine.rootContext()->setContextProperty("translator", &translator);
+        engine.rootContext()->setContextProperty("theme", &theme);
+        engine.rootContext()->setContextProperty("tabs", &tabs);
+        engine.rootContext()->setContextProperty("backend", tabs.current());
+        engine.load(QUrl("qrc:/Main.qml"));
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        QVERIFY(window);
+        window->resize(1360, 820);
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        auto *editor = item(window->contentItem(), "editor");
+        QVERIFY(editor);
+
+        QVERIFY(tabs.openPath(dir.path() + "/a.md").isEmpty());
+        tabs.newTab();
+        QVERIFY(tabs.openPath(dir.path() + "/b.md").isEmpty());
+        // No waiting: the text must already be right when the call returns,
+        // or fast typing after a click would land in the wrong tab.
+        tabs.setCurrentIndex(0);
+        qInfo().noquote() << "immediate-0:" << editor->property("text").toString().left(20);
+        QCOMPARE(editor->property("text").toString(), QString("# A\n"));
+        tabs.setCurrentIndex(1);
+        qInfo().noquote() << "immediate-1:" << editor->property("text").toString().left(20);
+        QCOMPARE(editor->property("text").toString(), QString("# B\n"));
+        QCoreApplication::removeTranslator(&translator);
+    }
+
+    void undoWithoutASwitchRevertsTyping() {
+        QTemporaryDir dir;
+        QVERIFY(write(dir.path() + "/a.md", "# A\n"));
+        Translator translator(dir.path() + "/language");
+        QCoreApplication::installTranslator(&translator);
+        Theme theme(dir.path());
+        TabManager tabs([] { return new FakePicker; });
+        registerPaperTypes();
+
+        QQmlApplicationEngine engine;
+        connect(&tabs, &TabManager::currentChanged, &engine, [&] {
+            engine.rootContext()->setContextProperty("backend", tabs.current());
+            tabs.current()->activate();
+        });
+        engine.rootContext()->setContextProperty("translator", &translator);
+        engine.rootContext()->setContextProperty("theme", &theme);
+        engine.rootContext()->setContextProperty("tabs", &tabs);
+        engine.rootContext()->setContextProperty("backend", tabs.current());
+        engine.load(QUrl("qrc:/Main.qml"));
+        auto *window = qobject_cast<QQuickWindow *>(engine.rootObjects().first());
+        QVERIFY(window);
+        window->resize(1360, 820);
+        QVERIFY(QTest::qWaitForWindowExposed(window));
+        auto *editor = item(window->contentItem(), "editor");
+        QVERIFY(editor);
+
+        QVERIFY(tabs.openPath(dir.path() + "/a.md").isEmpty());
+        QTRY_COMPARE(editor->property("text").toString(), QString("# A\n"));
+        QMetaObject::invokeMethod(editor, "forceActiveFocus");
+        typeInto(window, "x");
+        QTRY_COMPARE(editor->property("text").toString(), QString("x# A\n"));
+        QTest::keyClick(window, Qt::Key_Z, Qt::ControlModifier);
+        QTRY_COMPARE(editor->property("text").toString(), QString("# A\n"));
         QCoreApplication::removeTranslator(&translator);
     }
 
