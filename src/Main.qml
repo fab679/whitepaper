@@ -137,6 +137,7 @@ ApplicationWindow {
                     PlainButton { text: qsTr("New"); flat: true; onClicked: win.guard("new") }
                     PlainButton { text: qsTr("Open"); flat: true; onClicked: win.guard("open") }
                     PlainButton { text: qsTr("Save"); flat: true; onClicked: backend.save() }
+                    PlainButton { text: qsTr("Save as"); flat: true; onClicked: backend.saveAs() }
 
                     Label {
                         objectName: "docTitle"
